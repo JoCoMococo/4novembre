@@ -296,14 +296,13 @@ button:active { transform: translateY(-1px); }
     fill: #d5a9d2;
     stroke: #aa91bd;
     stroke-width: 1.5;
-    transform-box: view-box;
-    transform-origin: 70px 105px;
-    animation: grow 1s ease both;
+    /* La rotació la controla l'atribut SVG; l'animació no ha de sobreescriure-la. */
+    animation: petalFade 1s ease both;
 }
 
-@keyframes grow {
-    from { opacity: 0; transform: scale(0.1); }
-    to { opacity: 1; transform: scale(1); }
+@keyframes petalFade {
+    from { opacity: 0; }
+    to { opacity: 1; }
 }
 
 /* MÒBILS */
@@ -392,10 +391,10 @@ button:active { transform: translateY(-1px); }
               d="M70 300 C105 270 127 282 70 315
                  C91 290 105 283 70 300Z"/>
 
+        <g id="petals"></g>
+
         <circle class="flower-center"
                 cx="70" cy="105" r="10"/>
-
-        <g id="petals"></g>
     </svg>
 </div>
 
@@ -482,7 +481,10 @@ function actualitzarFlor(nombreCodis) {
     grup.innerHTML = "";
 
     for (let i = 0; i < nombre; i++) {
-        const angle = -90 + (360 / nombre) * i;
+        // Amb dos codis, els pètals s'obren cap amunt i queden ben visibles.
+        const angle = nombre === 2
+            ? (i === 0 ? -35 : 35)
+            : -90 + (360 / nombre) * i;
 
         const petal = document.createElementNS(
             "http://www.w3.org/2000/svg", "path"
@@ -507,7 +509,7 @@ function actualitzarFlor(nombreCodis) {
 
 // UN CODI DISPONIBLE
 
-actualitzarFlor(1);
+actualitzarFlor(2);
 
 // COMPROVAR EL CODI
 
@@ -519,6 +521,8 @@ function comprovarCodi() {
 
     if (codi === "41125") {
         window.location.href = "365-dies.html";
+    } else if (codi.toLocaleLowerCase("ca") === "un any i pico") {
+        window.location.href = "nadal.html";
     } else {
         alert("Aquest codi no és correcte.");
     }
