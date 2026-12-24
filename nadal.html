@@ -320,10 +320,15 @@ function dataLocalISO(date = new Date()) {
   return `${y}-${m}-${d}`;
 }
 function dataDelDia(dia) { return `${ANY}-12-${String(dia).padStart(2,"0")}`; }
-function diaActualDisponible() {
-  // VERSIÓ DE PROVA: tots els dies del calendari estan desbloquejats.
-  // Quan fem la versió definitiva, recuperarem el desbloqueig per dates.
-  return 31;
+function diaActualDisponible(ara = new Date()) {
+  // Només es desbloquegen els regals a partir del seu dia, durant el desembre de 2026.
+  // Els dies anteriors continuen oberts; els futurs queden bloquejats.
+  const any = ara.getFullYear();
+  const mes = ara.getMonth(); // gener = 0, desembre = 11
+  const dia = ara.getDate();
+  if (any < ANY || (any === ANY && mes < 11)) return 24;
+  if (any > ANY || (any === ANY && mes > 11)) return 31;
+  return Math.min(31, Math.max(24, dia));
 }
 function crearCalendari() {
   const desbloquejat = diaActualDisponible();
@@ -345,6 +350,8 @@ function crearCalendari() {
   document.getElementById("progress-bar").style.width = `${(oberts / 7) * 100}%`;
 }
 function obrirDia(dia) {
+  // Seguretat addicional: no permet obrir un regal futur encara que es cridi la funció directament.
+  if (dia > diaActualDisponible() || dia < 25 || dia > 31) return;
   darrerFocus = document.activeElement;
   document.getElementById("modal-kicker").textContent = dia === 31 ? "L'ÚLTIMA PISTA" : `EL REGAL DEL DIA ${dia}`;
   document.getElementById("modal-title").textContent = `${dia} de desembre`;
@@ -765,3 +772,4 @@ crearCalendari();
 </script>
 </body>
 </html>
+
