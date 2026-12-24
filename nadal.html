@@ -321,13 +321,22 @@ function dataLocalISO(date = new Date()) {
 }
 function dataDelDia(dia) { return `${ANY}-12-${String(dia).padStart(2,"0")}`; }
 function diaActualDisponible(ara = new Date()) {
-  // Només es desbloquegen els regals a partir del seu dia, durant el desembre de 2026.
-  // Els dies anteriors continuen oberts; els futurs queden bloquejats.
-  const any = ara.getFullYear();
-  const mes = ara.getMonth(); // gener = 0, desembre = 11
-  const dia = ara.getDate();
-  if (any < ANY || (any === ANY && mes < 11)) return 24;
-  if (any > ANY || (any === ANY && mes > 11)) return 31;
+  // Fem servir sempre l'hora oficial de Catalunya/Espanya, no la zona horària
+  // configurada al dispositiu. Així tots els visitants veuen el mateix calendari.
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Madrid",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).formatToParts(ara);
+  const any = Number(parts.find(p => p.type === "year").value);
+  const mes = Number(parts.find(p => p.type === "month").value);
+  const dia = Number(parts.find(p => p.type === "day").value);
+
+  // Abans del 25/12/2026: tots tancats. Del 25 al 31: obertura progressiva.
+  // Després del 31/12/2026: tots continuen oberts.
+  if (any < ANY || (any === ANY && mes < 12)) return 24;
+  if (any > ANY || (any === ANY && mes > 12)) return 31;
   return Math.min(31, Math.max(24, dia));
 }
 function crearCalendari() {
